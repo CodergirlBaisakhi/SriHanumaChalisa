@@ -19,13 +19,13 @@
     <app-search-bar
       [query]="chalisa.searchQuery()"
       [message]="chalisa.searchMessage()"
-      (searched)="chalisa.search($event)"
+      (searched)="search($event)"
     />
 
     <app-language-picker
       [languages]="chalisa.languages"
       [selectedId]="chalisa.selectedId()"
-      (languageChange)="chalisa.selectLanguage($event)"
+      (languageChange)="choose($event)"
     />
 
     <div class="toolbar">
@@ -39,6 +39,13 @@
       </button>
     </div>
   </section>
+
+  <h2 class="lyrics-heading">
+    Hanuman Chalisa lyrics in {{ chalisa.selectedLanguage().name }}
+    @if (chalisa.selectedLanguage().id !== 'english') {
+      <span>({{ chalisa.selectedLanguage().nativeName }})</span>
+    }
+  </h2>
 
   <app-verse-list
     [verses]="chalisa.verses()"

@@ -26,7 +26,7 @@ jobs:
       - name: Add Pages files
         run: |
           touch dist/sri-hanuman-chalisa/browser/.nojekyll
-          cp dist/sri-hanuman-chalisa/browser/index.html dist/sri-hanuman-chalisa/browser/404.html
+          cp dist/sri-hanuman-chalisa/browser/index.csr.html dist/sri-hanuman-chalisa/browser/404.html
       - uses: JamesIves/github-pages-deploy-action@v4
         with:
           folder: dist/sri-hanuman-chalisa/browser
