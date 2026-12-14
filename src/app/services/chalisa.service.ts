@@ -10,8 +10,10 @@ const STORAGE_KEY = 'hanuman-chalisa-language';
 @Injectable({ providedIn: 'root' })
 export class ChalisaService {
   readonly languages = LANGUAGES;
-  readonly selectedId = signal(this.readStoredLanguage());
-  readonly showMeaning = signal(this.readStoredMeaning());
+  // Start from fixed defaults so the prerendered HTML matches the first client render.
+  // Stored preferences are applied in the browser after the page loads.
+  readonly selectedId = signal(DEFAULT_LANGUAGE_ID);
+  readonly showMeaning = signal(false);
   readonly searchQuery = signal('');
   readonly searchMessage = signal('');
 
@@ -46,7 +48,7 @@ export class ChalisaService {
       return false;
     }
     this.selectedId.set(id);
-    localStorage.setItem(STORAGE_KEY, id);
+    this.store(STORAGE_KEY, id);
     this.searchMessage.set(`Showing Sri Hanuman Chalisa in ${language.name}.`);
     return true;
   }
@@ -100,19 +102,37 @@ export class ChalisaService {
   toggleMeaning(): void {
     const next = !this.showMeaning();
     this.showMeaning.set(next);
-    localStorage.setItem(`${STORAGE_KEY}-meaning`, String(next));
+    this.store(`${STORAGE_KEY}-meaning`, String(next));
   }
 
-  private readStoredLanguage(): string {
+  /** Language id saved from an earlier visit, if any. Browser only. */
+  storedLanguage(): string | null {
     try {
       const stored = localStorage.getItem(STORAGE_KEY);
-      if (stored && this.languages.some((language) => language.id === stored)) {
-        return stored;
-      }
+      return stored && this.languages.some((language) => language.id === stored) ? stored : null;
     } catch {
-      return DEFAULT_LANGUAGE_ID;
+      return null;
     }
-    return DEFAULT_LANGUAGE_ID;
+  }
+
+  /** Apply the saved "show meaning" preference. Browser only. */
+  restoreMeaning(): void {
+    this.showMeaning.set(this.readStoredMeaning());
+  }
+
+  /** Set the language shown for a page URL without saving it as a preference. */
+  showLanguage(id: string): void {
+    if (this.languages.some((language) => language.id === id)) {
+      this.selectedId.set(id);
+    }
+  }
+
+  private store(key: string, value: string): void {
+    try {
+      localStorage.setItem(key, value);
+    } catch {
+      // Storage unavailable (private mode or server render); preferences just won't persist.
+    }
   }
 
   private readStoredMeaning(): boolean {

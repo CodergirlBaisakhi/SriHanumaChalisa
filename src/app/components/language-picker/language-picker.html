@@ -1,15 +1,15 @@
-<div class="chips" role="listbox" aria-label="Choose language">
+<nav class="chips" aria-label="Hanuman Chalisa in other languages">
   @for (language of languages(); track language.id) {
-    <button
-      type="button"
-      role="option"
+    <a
       class="chip"
+      [routerLink]="link(language.id)"
       [class.active]="language.id === selectedId()"
-      [attr.aria-selected]="language.id === selectedId()"
+      [attr.aria-current]="language.id === selectedId() ? 'page' : null"
+      [attr.title]="'Hanuman Chalisa in ' + language.name"
       (click)="languageChange.emit(language.id)"
     >
       <span class="name">{{ language.name }}</span>
       <span class="native">{{ language.nativeName }}</span>
-    </button>
+    </a>
   }
-</div>
+</nav>

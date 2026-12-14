@@ -16,6 +16,7 @@
   padding: 0.45rem 0.8rem;
   cursor: pointer;
   font: inherit;
+  text-decoration: none;
 }
 
 .chip.active {
